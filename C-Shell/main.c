@@ -1,11 +1,11 @@
-#include "display.h"
-#include "hop.h"
-#include "reveal.h"
-#include "color.h"
-#include "log.h"
-#include "signal.h"
-#include "custom.h"
-#include "command.h"
+#include "src/core/display.h"
+#include "src/builtins/hop.h"
+#include "src/builtins/reveal.h"
+#include "src/core/color.h"
+#include "src/runtime/log.h"
+#include "src/builtins/signal.h"
+#include "src/parser/custom.h"
+#include "src/parser/command.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -13,10 +13,12 @@
 #include <limits.h>
 #include <errno.h>
 
-int main() {
+int main()
+{
 
     char home_dir[MAX_PATH_LENGTH];
-    if (getcwd(home_dir, sizeof(home_dir)) == NULL) {
+    if (getcwd(home_dir, sizeof(home_dir)) == NULL)
+    {
         perror(RED "Error getting home directory" RESET);
         return EXIT_FAILURE;
     }
@@ -24,21 +26,26 @@ int main() {
     // Load aliases from .myshrc
     load_aliases(".myshrc");
     load_functions(".myshrc");
-    
+
     // Initialize log tracking with home directory
     set_log_directory(home_dir);
     init_log();
     setup_signal_handlers();
 
-    while (1) {
+    while (1)
+    {
         display_prompt(home_dir);
 
         char command[256];
-        if (fgets(command, sizeof(command), stdin) == NULL) {
+        if (fgets(command, sizeof(command), stdin) == NULL)
+        {
             // Check if fgets returns NULL due to EOF (Ctrl-D)
-            if (feof(stdin)) {
-                handle_sigquit(SIGQUIT);  // Handle Ctrl-D by logging out
-            } else {
+            if (feof(stdin))
+            {
+                handle_sigquit(SIGQUIT); // Handle Ctrl-D by logging out
+            }
+            else
+            {
                 perror(RED "Error reading input" RESET);
                 exit(EXIT_FAILURE);
             }
@@ -50,6 +57,6 @@ int main() {
         process_command(command, home_dir);
     }
 
-    cleanup_log();  // Clean up memory used for logging
+    cleanup_log(); // Clean up memory used for logging
     return EXIT_SUCCESS;
 }

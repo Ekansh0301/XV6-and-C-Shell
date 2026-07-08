@@ -1,15 +1,17 @@
-#include "linkedlist.h"
+#include "runtime/linkedlist.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include "color.h"
+#include "core/color.h"
 #include <string.h>
 #include <unistd.h>
 
 static ProcessNode *process_list = NULL;
 
-void add_process(pid_t pid, const char *command) {
+void add_process(pid_t pid, const char *command)
+{
     ProcessNode *new_node = (ProcessNode *)malloc(sizeof(ProcessNode));
-    if (new_node == NULL) {
+    if (new_node == NULL)
+    {
         perror(RED "malloc failed" RESET);
         return;
     }
@@ -20,11 +22,14 @@ void add_process(pid_t pid, const char *command) {
     process_list = new_node;
 }
 
-void remove_process(pid_t pid) {
+void remove_process(pid_t pid)
+{
     ProcessNode **current = &process_list;
-    while (*current) {
+    while (*current)
+    {
         ProcessNode *entry = *current;
-        if (entry->pid == pid) {
+        if (entry->pid == pid)
+        {
             *current = entry->next;
             free(entry);
             return;
@@ -33,14 +38,18 @@ void remove_process(pid_t pid) {
     }
 }
 
-ProcessNode* get_process_list_head() {
+ProcessNode *get_process_list_head()
+{
     return process_list;
 }
 
-const char *get_process_name(pid_t pid) {
+const char *get_process_name(pid_t pid)
+{
     ProcessNode *current = process_list;
-    while (current) {
-        if (current->pid == pid) {
+    while (current)
+    {
+        if (current->pid == pid)
+        {
             return current->command;
         }
         current = current->next;
@@ -48,9 +57,11 @@ const char *get_process_name(pid_t pid) {
     return "Unknown";
 }
 
-void free_process_list() {
+void free_process_list()
+{
     ProcessNode *current = process_list;
-    while (current) {
+    while (current)
+    {
         ProcessNode *temp = current;
         current = current->next;
         free(temp);
@@ -59,18 +70,24 @@ void free_process_list() {
 }
 
 // New function to get the state of a process
-const char* get_process_state(pid_t pid) {
+const char *get_process_state(pid_t pid)
+{
     char path[256];
     snprintf(path, sizeof(path), "/proc/%d/status", pid);
     FILE *file = fopen(path, "r");
-    if (!file) return "Unknown";
+    if (!file)
+        return "Unknown";
 
     char line[256];
-    while (fgets(line, sizeof(line), file)) {
-        if (strncmp(line, "State:", 6) == 0) {
+    while (fgets(line, sizeof(line), file))
+    {
+        if (strncmp(line, "State:", 6) == 0)
+        {
             fclose(file);
-            if (strstr(line, "T")) return "Stopped";
-            else return "Running";
+            if (strstr(line, "T"))
+                return "Stopped";
+            else
+                return "Running";
         }
     }
     fclose(file);
@@ -78,33 +95,39 @@ const char* get_process_state(pid_t pid) {
 }
 
 // New function to sort the process list by command name (lexicographically)
-void sort_process_list() {
-    if (!process_list) return;
+void sort_process_list()
+{
+    if (!process_list)
+        return;
 
     // Determine the length of the list
     int length = 0;
     ProcessNode *current = process_list;
-    while (current) {
+    while (current)
+    {
         length++;
         current = current->next;
     }
 
     // Create an array of pointers to process nodes
     ProcessNode **array = (ProcessNode **)malloc(length * sizeof(ProcessNode *));
-    if (!array) {
+    if (!array)
+    {
         perror(RED "malloc failed" RESET);
         return;
     }
 
     // Fill the array with pointers to the process nodes
     current = process_list;
-    for (int i = 0; i < length; i++) {
+    for (int i = 0; i < length; i++)
+    {
         array[i] = current;
         current = current->next;
     }
 
     // Sort the array of pointers by command name using qsort
-    int compare_processes(const void *a, const void *b) {
+    int compare_processes(const void *a, const void *b)
+    {
         ProcessNode *nodeA = *(ProcessNode **)a;
         ProcessNode *nodeB = *(ProcessNode **)b;
         return strcmp(nodeA->command, nodeB->command);
@@ -115,7 +138,8 @@ void sort_process_list() {
     // Reconstruct the linked list from the sorted array
     process_list = array[0];
     current = process_list;
-    for (int i = 1; i < length; i++) {
+    for (int i = 1; i < length; i++)
+    {
         current->next = array[i];
         current = current->next;
     }

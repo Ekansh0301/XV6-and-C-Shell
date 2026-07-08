@@ -6,7 +6,7 @@
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <unistd.h>
-#include "color.h"
+#include "core/color.h"
 
 #define BUFFER_SIZE 4096
 
@@ -28,7 +28,7 @@ int setup_connection(const char *hostname, int port_number)
     host_info = gethostbyname(hostname);
     if (host_info == NULL)
     {
-        fprintf(stderr,RED "Host not found\n" RESET);
+        fprintf(stderr, RED "Host not found\n" RESET);
         close(socket_fd);
         return -1;
     }
